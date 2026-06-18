@@ -119,9 +119,9 @@
   .btn-sub:active{background:rgba(243,201,105,.2)}
   .btn-sub.share{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#3a1c10;border:none}
 
-  .tabs{display:flex;gap:8px;margin-top:22px}
-  .tab{flex:1;text-align:center;padding:13px 8px;border-radius:14px;font-weight:700;font-size:14px;
-    cursor:pointer;border:1.5px solid rgba(243,201,105,.28);color:var(--muted);
+  .tabs{display:flex;gap:7px;margin-top:22px}
+  .tab{flex:1;text-align:center;padding:13px 4px;border-radius:14px;font-weight:700;font-size:13.5px;
+    cursor:pointer;border:1.5px solid rgba(243,201,105,.28);color:var(--muted);white-space:nowrap;
     background:rgba(255,255,255,.03);transition:all .2s;font-family:inherit;min-height:48px}
   .tab.active{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#3a1c10;border-color:transparent;
     box-shadow:0 6px 16px rgba(243,201,105,.3)}
@@ -138,6 +138,33 @@
   .scorebar{height:13px;border-radius:8px;background:#ecdfc4;overflow:hidden;margin-top:8px}
   .scorefill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--verm),var(--gold))}
   .scorelabel{text-align:center;margin-top:8px;font-weight:700;color:#9a5a2f;font-size:15px}
+
+  /* キャラ図鑑 */
+  .zukan-intro{text-align:center;color:var(--muted);font-size:13px;margin:18px 0 4px;line-height:1.6}
+  .animal-card{background:var(--slip);border-radius:16px;margin-top:12px;overflow:hidden;
+    box-shadow:0 10px 26px rgba(0,0,0,.32);border:1px solid rgba(0,0,0,.06)}
+  .animal-head{display:flex;align-items:center;gap:12px;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(180deg,#fff7e8,#f7ebd2);padding:14px 16px;text-align:left;font-family:inherit}
+  .animal-head .ah-emoji{font-size:38px;line-height:1;flex-shrink:0}
+  .animal-head .ah-main{flex:1;min-width:0}
+  .animal-head .ah-name{font-family:"Yusei Magic";font-size:20px;color:#241510}
+  .animal-head .ah-meta{font-size:12px;color:#9a5a2f;font-weight:700;margin-top:2px}
+  .animal-head .ah-grp{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;
+    padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .animal-head .ah-chev{font-size:14px;color:#c63f2c;transition:transform .25s;flex-shrink:0}
+  .animal-card.open .ah-chev{transform:rotate(180deg)}
+  .animal-body{display:none;padding:4px 16px 18px}
+  .animal-card.open .animal-body{display:block}
+  .ab-block{margin-top:14px}
+  .ab-block h4{font-size:12px;letter-spacing:.1em;color:var(--verm-deep);font-weight:700;margin-bottom:5px}
+  .ab-block p{font-size:14px;line-height:1.8;color:#4a3526}
+  .char-list{margin-top:16px;border-top:2px dotted rgba(198,63,44,.3);padding-top:12px}
+  .char-row{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed rgba(154,90,47,.22)}
+  .char-row:last-child{border-bottom:none}
+  .char-no{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--verm);color:#fff;
+    font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+  .char-info .cn{font-weight:700;font-size:15px;color:#241510}
+  .char-info .cf{font-size:13px;color:#6b4a23;line-height:1.6;margin-top:2px}
 
   .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:30px;opacity:.7;line-height:1.7}
 
@@ -160,6 +187,7 @@
   <div class="tabs" role="tablist">
     <button class="tab active" id="tabSingle" type="button" role="tab" aria-selected="true">ひとり占い</button>
     <button class="tab" id="tabCompat" type="button" role="tab" aria-selected="false">相性占い</button>
+    <button class="tab" id="tabZukan" type="button" role="tab" aria-selected="false">キャラ図鑑</button>
   </div>
 
   <section class="card" id="singleForm" aria-label="生年月日の入力">
@@ -193,6 +221,8 @@
   </section>
 
   <section id="compatResult" class="hidden" aria-live="polite"></section>
+
+  <section id="zukan" class="hidden"></section>
 
   <p class="foot">
     ※ 本格「動物占い」と同じ判定方式（生年月一覧表＋生まれた日）で動物キャラを算出しています。<br>
@@ -565,22 +595,75 @@ document.getElementById("go").addEventListener("click",()=>{
 });
 
 /* ===== タブ切り替え ===== */
-const tabSingle=document.getElementById("tabSingle"), tabCompat=document.getElementById("tabCompat");
-const singleForm=document.getElementById("singleForm"), compatForm=document.getElementById("compatForm");
+const tabSingle=document.getElementById("tabSingle"), tabCompat=document.getElementById("tabCompat"), tabZukan=document.getElementById("tabZukan");
+const singleForm=document.getElementById("singleForm"), compatForm=document.getElementById("compatForm"), zukan=document.getElementById("zukan");
 const compatResult=document.getElementById("compatResult"), errCompatEl=document.getElementById("errCompat");
 
-tabSingle.addEventListener("click",()=>{
-  tabSingle.classList.add("active"); tabCompat.classList.remove("active");
-  tabSingle.setAttribute("aria-selected","true"); tabCompat.setAttribute("aria-selected","false");
-  singleForm.classList.remove("hidden"); compatForm.classList.add("hidden");
-  compatResult.classList.add("hidden");
-});
-tabCompat.addEventListener("click",()=>{
-  tabCompat.classList.add("active"); tabSingle.classList.remove("active");
-  tabCompat.setAttribute("aria-selected","true"); tabSingle.setAttribute("aria-selected","false");
-  compatForm.classList.remove("hidden"); singleForm.classList.add("hidden");
+function showTab(name){
+  const map={single:tabSingle, compat:tabCompat, zukan:tabZukan};
+  for(const k in map){
+    const on=(k===name);
+    map[k].classList.toggle("active",on);
+    map[k].setAttribute("aria-selected",on?"true":"false");
+  }
+  singleForm.classList.toggle("hidden", name!=="single");
+  compatForm.classList.toggle("hidden", name!=="compat");
+  zukan.classList.toggle("hidden", name!=="zukan");
   result.classList.add("hidden");
-});
+  compatResult.classList.add("hidden");
+  if(name==="zukan") buildZukan();
+}
+tabSingle.addEventListener("click",()=>showTab("single"));
+tabCompat.addEventListener("click",()=>showTab("compat"));
+tabZukan.addEventListener("click",()=>showTab("zukan"));
+
+/* ===== キャラ図鑑 ===== */
+let zukanBuilt=false;
+const ANIMAL_ORDER=["ookami","kojika","saru","cheetah","panther","lion","tora","tanuki","koala","zou","hitsuji","pegasus"];
+function buildZukan(){
+  if(zukanBuilt) return;
+  // 動物ごとにキャラ番号をまとめる
+  const buckets={}; ANIMAL_ORDER.forEach(k=>buckets[k]=[]);
+  for(let n=1;n<=60;n++){const key=CHARS[n][0]; if(buckets[key]) buckets[key].push(n);}
+
+  let html=`<p class="zukan-intro">12種類の動物・全60キャラクター。動物名をタップすると解説がひらきます。</p>`;
+  ANIMAL_ORDER.forEach(key=>{
+    const a=ANIMALS[key], g=GROUP_INFO[a.group];
+    const groupLabel=a.group==="MOON"?("MOON\uFF08月\uFF09"+(a.sub?"\u30FB"+a.sub:"")):g.jp;
+    const rows=buckets[key].map(n=>`
+      <div class="char-row">
+        <div class="char-no">${n}</div>
+        <div class="char-info"><div class="cn">${esc(CHARS[n][1])}</div><div class="cf">${esc(CHARS[n][2])}</div></div>
+      </div>`).join("");
+    html+=`
+      <div class="animal-card" data-key="${key}">
+        <button class="animal-head" type="button" aria-expanded="false">
+          <span class="ah-emoji">${a.emoji}</span>
+          <span class="ah-main">
+            <span class="ah-name">${esc(a.label)}<span class="ah-grp grp-${a.group}">${esc(groupLabel)}</span></span>
+            <span class="ah-meta">全${buckets[key].length}キャラ／ラッキーカラー：${esc(a.color)}</span>
+          </span>
+          <span class="ah-chev">\u25BC</span>
+        </button>
+        <div class="animal-body">
+          <div class="ab-block"><h4>\uD83D\uDD2E 基本の性格</h4><p>${esc(a.desc)}</p></div>
+          <div class="ab-block"><h4>\uD83D\uDC95 恋愛運</h4><p>${esc(a.love)}</p></div>
+          <div class="ab-block"><h4>\uD83D\uDCBC 仕事運</h4><p>${esc(a.work)}</p></div>
+          <div class="char-list">${rows}</div>
+        </div>
+      </div>`;
+  });
+  zukan.innerHTML=html;
+
+  zukan.querySelectorAll(".animal-head").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const card=btn.closest(".animal-card");
+      const open=card.classList.toggle("open");
+      btn.setAttribute("aria-expanded",open?"true":"false");
+    });
+  });
+  zukanBuilt=true;
+}
 
 /* ===== 相性占いロジック ===== */
 function compatScore(numA,numB){
